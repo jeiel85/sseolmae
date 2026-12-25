@@ -139,7 +139,7 @@ time.sleep(2); check(not log.said("go") and not log.said("pos"), "nothing runs b
 
 # Off: a finger held on the right half slides the sled to the right, and let go it runs straight; then the same to the left.
 t0 = time.time(); hold(RIGHT, 1.6); check(log.wait("go", 3, t0) is not None, "a press sets it off")
-steers = [int(w[1]) for w in log.said("steer", t0)]; check(steers[:2] == [RIGHT, 0], f"the side held is taken, and let go of: {steers}")
+check(lambda: [int(w[1]) for w in log.said("steer", t0)][:2] == [RIGHT, 0], f"the side held is taken, and let go of")
 time.sleep(1.2); xs = across(t0); check(xs and max(xs) > 62, f"held to the right it went right of the middle (tenths of a metre across, the middle is 50): {xs}")
 t1 = time.time(); hold(LEFT, 2.6); time.sleep(1.2); xs = across(t1); check(xs and min(xs) < max(across(t0)) - 15, f"held to the left it came back to the left: {xs}")
 shot("4-riding")
@@ -148,7 +148,7 @@ shot("4-riding")
 home = time.time(); sh("input keyevent 3"); away = time.time(); time.sleep(5); sh(f"am start -W -n {PKG}/com.jeiel85.sseolmae.ui.MainActivity"); time.sleep(2.5)
 log.take(); during = [w for t, w in log.all if w[0] in ("pos", "bump", "gift", "done") and t > away + 1.5]; check(not during and log.said("held", home), f"nothing runs while the slope is out of sight, nor when it is back ({during[:3]})")
 g = slope(); shot("5-waiting"); check(g is not None and g["panel"] is None and named(ON, g["xml"]) and g["gifts"] == len(log.said("gift", t0)), f"it waits where it was: {g and g['time']} tenths of a second, {g and g['gifts']} gifts")
-before = g["time"]; time.sleep(2); check(slope()["time"] == before, "the clock stands while it waits")
+before = g["time"]; time.sleep(2); check(lambda: (slope() or {}).get("time") == before, "the clock stands while it waits")
 t = time.time(); tap((WIDE // 2 - 10, HIGH // 2)); check(log.wait("goes", 4, t) is not None, "a press sends it on")
 # A panel holds it too: the rules, and the hills.
 t = time.time(); tap(HELP); check(log.wait("held", 6, t) is not None, "opening the rules holds it"); check(lambda: (slope() or {}).get("panel") == "rules", "the rules open in the middle of a ride"); opened = time.time(); time.sleep(3)

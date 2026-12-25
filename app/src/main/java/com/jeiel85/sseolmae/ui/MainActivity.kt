@@ -178,7 +178,8 @@ fun Slope(best: Best, sound: Sounds, soundOn: Boolean, setSound: () -> Unit, sav
     /** (For `tell` only: where a thing is in the window, which is the whole screen.) */
     fun Modifier.told(what: String) = if (tell == null) this else onGloballyPositioned { c -> c.boundsInWindow().let { tell("$what ${it.left.toInt()} ${it.top.toInt()} ${it.right.toInt()} ${it.bottom.toInt()}") } }
 
-    BackHandler(sheet == "rules") { sheet = "" }
+    // Back closes a panel that lies over a ride; from a ride it opens the hills. Only from the hills of a ride not yet begun does it leave the game.
+    BackHandler(sheet == "rules" || (sheet == "hills" && began)) { sheet = "" }
     BackHandler(sheet == "" && began) { sheet = "hills" }
 
     Box(Modifier.fillMaxSize()) {

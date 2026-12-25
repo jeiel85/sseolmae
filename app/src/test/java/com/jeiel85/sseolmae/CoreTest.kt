@@ -74,6 +74,8 @@ class CoreTest {
         repeat(30) { run.tick(LEFT) }; assertTrue("nearly at full slide: ${run.slide}", run.slide < -SIDE * .95f && run.slide >= -SIDE)
         val there = run.x; assertTrue(there < WIDE / 2 - 1.5f)
         repeat(8) { run.tick(0) }; assertTrue("the slide dies away: ${run.slide}", abs(run.slide) < SIDE * .35f); assertTrue(run.x < there)
+        // (Still above the first row.) A second on it has come to rest: it slides no more and stays where it is.
+        repeat(60) { run.tick(0) }; assertTrue(abs(run.slide) < .001f); val rest = run.x; repeat(10) { run.tick(0) }; assertEquals(rest, run.x, .0005f); assertTrue(run.at < FIRST - 2f)
         // The other way, as far as it goes: the bank holds the sled, however long it is held.
         val other = Run(0); other.go(); repeat(60) { other.tick(RIGHT) }
         assertEquals(WIDE - HALF, other.x, 0f); assertEquals(0f, other.slide, 0f)
