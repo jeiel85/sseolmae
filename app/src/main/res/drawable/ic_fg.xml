@@ -1,0 +1,4 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+  <!-- A sled on its runners with a round rider: the one-colour layer for themed icons. -->
+  <path android:fillColor="#2F6FA8" android:pathData="M54,36 m-9,0 a9,9 0 1 0 18,0 a9,9 0 1 0 -18,0 M40,48 h28 a6,6 0 0 1 6,6 v6 h-40 v-6 a6,6 0 0 1 6,-6 z M30,66 h48 v5 h-48 z M30,71 q-4,6 4,6 h44 v-4 h-42 q-2,0 -1,-2 z"/>
+</vector>
