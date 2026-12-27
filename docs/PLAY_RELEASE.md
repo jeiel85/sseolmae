@@ -2,14 +2,14 @@
 
 채널은 Google Play 하나입니다. GitHub에는 소스만 있고 APK를 내지 않으며, 앱 내부 자동 업데이트 코드도 없어 flavor를 나누지 않았습니다. GitHub 등 다른 채널에도 내보내게 되면 그때 flavor와 키를 나눕니다.
 
-1. `.\gradlew.bat :app:testDebugUnitTest :app:bundleRelease` (업로드 키는 아직 만들지 않았습니다. 만들면 `.keystore/`에 두고 git에서 빼며, `G:\내 드라이브\모바일 앱 개발\눈썰매\릴리즈 키스토어\`에 백업합니다. 키가 없으면 `bundleRelease`는 멈춥니다)
+1. `.\gradlew.bat :app:testDebugUnitTest :app:bundleRelease` (업로드 키는 `.keystore/`에 있고 git에서 빠집니다. 백업: `G:\내 드라이브\모바일 앱 개발\눈썰매\릴리즈 키스토어\`)
 2. `play-publish` 스킬로 비공개 테스트(`alpha`)에 업로드
 3. 스토어 그림: `bash tools/store.sh` (게임의 화면 코드로 `store/`의 표지와 9:16 화면을 다시 그립니다)
 
 | 항목 | 값 |
 |---|---|
-| 앱 이름 / 기본 언어 | 눈썰매(가칭) / 한국어(ko-KR) |
-| 패키지 | `com.jeiel85.sseolmae` (앱을 만들기 전에 확정) |
+| 앱 이름 / 기본 언어 | 눈썰매 / 한국어(ko-KR) |
+| 패키지 | `com.jeiel85.sseolmae` |
 | 유형 / 카테고리 / 가격 | 게임 / 아케이드 / 무료 |
 | 개인정보처리방침 | `https://jeiel85.github.io/sseolmae/privacy.html` (원본 `docs/privacy.html`, 앱의 설정에서도 열림) |
 | 광고 | 있음 |
@@ -25,4 +25,4 @@
 
 ## 출시 기록
 
-아직 올리지 않았습니다. 이름과 패키지를 확정하고 업로드 키와 Play Console 앱을 만든 뒤에 첫 버전을 올립니다. 처음 게시하는 앱은 `play-publish`에 `-Status draft`로 올리고 콘솔의 게시 개요에서 제출합니다.
+이름과 패키지를 2026-12-27에 정했고, 업로드 키를 만들어 백업했습니다. Play Console이 2026-12-27에 새 앱 만들기 주간 한도로 막아 앱은 아직 만들지 못했습니다. 재미와 완성도를 고친 뒤 올립니다.

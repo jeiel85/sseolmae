@@ -1,8 +1,8 @@
-# 눈썰매 (가칭)
+# 눈썰매
 
 썰매를 타고 눈 언덕을 내려가는 놀이입니다. 화면 왼쪽이나 오른쪽을 누르고 있으면 그쪽으로 미끄러지고, 나무·눈사람·바위를 피해 아래 빨간 문까지 걸린 시간을 잽니다. 지는 일은 없고, 부딪히면 넘어져서 늦어질 뿐입니다.
 
-- 이름은 가칭입니다. 이름도 패키지도 Play에 올리려고 확정한 것이 아니고, 아직 올리지 않았습니다([docs/PLAY_RELEASE.md](docs/PLAY_RELEASE.md)). 저장소는 공개이고 GitHub에는 소스만 있습니다.
+- 이름과 패키지는 2026-12-27에 정했습니다. Google Play에는 아직 올리지 않았습니다([docs/PLAY_RELEASE.md](docs/PLAY_RELEASE.md)). GitHub에는 소스만 있고 APK는 내지 않습니다.
 - 패키지: `com.jeiel85.sseolmae` (디버그는 `.debug`)
 
 ![화면](docs/screens.jpg)
