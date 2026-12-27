@@ -28,6 +28,22 @@ def cut(name, longest, square=False):
 # The picture of the title is a whole one, with nothing to be cut out of it: only made smaller to carry.
 whole = Image.open(ART / "title.png").convert("RGB"); out = RES / "title.webp"; whole.save(out, "WEBP", quality=88, method=6); print(f"title: {whole.size}, {out.stat().st_size // 1024} KB")
 
+def icon(dp=80, size=432):
+    """The app's icon: the whole picture, `dp` of the 108 a launcher's layer is wide (72 of them are seen, the rest only while the icon moves). Round it the picture goes on by its own edges turned over, the slope at the sides falling on as it falls in the picture."""
+    im = Image.open(ART / "icon-1024.png").convert("RGB"); inner = round(size * dp / 108); a = np.asarray(im.resize((inner, inner), Image.LANCZOS)); side = (size - inner) // 2; rest = size - inner - side
+    fold = lambda d, w=4: (d % (2 * w) if d % (2 * w) < w else 2 * w - 1 - d % (2 * w))
+    def beside(d, right):
+        col = a[:, inner - 1 - fold(d) if right else fold(d)]; by = round((d + fold(d) + 1) * SLOPE) * (1 if right else -1)
+        return col[np.clip(np.arange(inner) - by, 0, inner - 1)]
+    def below(a, d):
+        return a[inner - 1 - fold(d)][np.clip(np.arange(size) - round((d + fold(d) + 1) / SLOPE), 0, size - 1)]
+    a = np.concatenate([np.stack([beside(d, False) for d in range(side)][::-1], 1), a, np.stack([beside(d, True) for d in range(rest)], 1)], 1)
+    a = np.concatenate([np.stack([a[fold(d)] for d in range(side)][::-1], 0), a, np.stack([below(a, d) for d in range(rest)], 0)], 0)
+    out = RES / "ic_art.webp"; Image.fromarray(a).save(out, "WEBP", quality=90, method=6); print(f"icon: {a.shape[1]}x{a.shape[0]}, {out.stat().st_size // 1024} KB")
+# How much the slope of the icon falls to the right.
+SLOPE = .232
+icon()
+
 made = [cut("sled", 280), cut("tree", 320), cut("snowman", 300), cut("rock", 260), cut("gift", 200)]
 if "--preview" in sys.argv:
     # Laid on snow and on a darker ground, to see the cut edges (the snow on the tree and the rock must stay).

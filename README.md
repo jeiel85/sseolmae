@@ -85,7 +85,7 @@ python tools/play.py <debug.apk> <release.apk> out   # 에뮬레이터에서 타
 
 - 썰매 탄 아이(`art/sled.png`), 나무(`art/tree.png`), 눈사람(`art/snowman.png`), 바위(`art/rock.png`), 선물(`art/gift.png`), 앱 아이콘(`art/icon-1024.png`)은 Codex 이미지 생성으로 그렸습니다.
 - `python tools/art.py`가 바탕색을 걷어 내고 잘라 `res/drawable-nodpi/*.webp`로 넣습니다. 그림을 바꾸면 다시 돌립니다.
-- 아이콘은 `res/drawable-nodpi/ic_art.webp`로 맞춰 넣었고, 벡터 `ic_fg.xml`은 테마 아이콘(단색)용입니다.
+- 아이콘은 처음 화면 포스터와 같은 그림체입니다. `tools/art.py`가 둥근 틀에 맞춰 `res/drawable-nodpi/ic_art.webp`로 만들고, 벡터 `ic_fg.xml`은 테마 아이콘(단색)용입니다.
 - 눈과 눈 둔덕, 둑의 말뚝, 출발선과 문, 썰매 자국, 눈보라는 코드로 그립니다.
 - 처음 화면 바탕(`art/title.png`: 비탈을 내려가는 썰매와 아이)도 Codex 이미지 생성으로 그렸습니다. 글자는 그리게 하지 않았고 이름·띠·눈송이·썰매 뒤의 눈보라는 코드로 그립니다. 화면이 그림보다 넓으면 산과 비탈을 코드로 이어 그립니다.
 - 스토어 그림(`store/`)은 `bash tools/store.sh`가 게임의 화면 코드로 그립니다.
