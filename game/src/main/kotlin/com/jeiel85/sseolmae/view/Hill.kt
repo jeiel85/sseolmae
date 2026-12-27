@@ -30,6 +30,8 @@ class Hill(private val kit: Kit, private val ui: Ui, private val feel: Feel, pri
     var done = 0f; private set
     /** The first run explains itself. */
     var taught = true
+    /** Without the score and the like at the top: something is being chosen there. */
+    var bare = false
     private var shake = 0f; private var stop = 0f; private var camX = 0f; private var zoom = 0f; private var tilt = 0f; private var ahead = 0f; private var wipe = 1f; private var bump = 9f; private var white = 0f; private var gloat = 0f; private var yetiX = 0f; private var beyond = 0f
     private var sign = ""; private var signFor = 0f; private var signColor = Ink.RED; private var shownScore = 0f; private var scorePop = 0f; private var fullFor = 0f; private var coinRow = 0; private var coinAt = -9f; private var paid = 0; private var gain = 0; private var hutZ = 0f; private var learned = 0; private var hinted = 0f
     private val pops = HashMap<Int, Float>()
@@ -128,7 +130,7 @@ class Hill(private val kit: Kit, private val ui: Ui, private val feel: Feel, pri
         b.begin(); things(q, front); riders(q, heroZ, front); avalanche(q, front); fly()
         items.sortByDescending { it.z }; b.shader = ground.stand; ground.stand.setUniformf("u_haze", air.haze.r, air.haze.g, air.haze.b); ground.stand.setUniformf("u_tint", air.tint.r, air.tint.g, air.tint.b)
         for (o in items) { val v = ground.spot(o.x, o.y, o.z); if (v.z <= 0f) continue; val p = o.p!!; val w = o.w * v.z; val h = w * p.regionHeight / p.regionWidth; if (v.x + w < 0f || v.x - w > ui.w || v.y > ui.h || v.y + h < -h) continue; b.setColor(ground.haze(o.z, air), o.white, 1f, o.alpha); if (o.foot) b.draw(p, v.x - w / 2, v.y, w / 2, h * .12f, w, h, o.sx, o.sy, o.turn) else b.draw(p, v.x - w / 2, v.y - h / 2, w / 2, h / 2, w, h, o.sx, o.sy, o.turn) }
-        b.shader = null; pool += items; items.clear(); weather(); bits.draw(); bits.words(ui.px); hud(front)
+        b.shader = null; pool += items; items.clear(); weather(); bits.draw(); bits.words(ui.px); if (!bare) hud(front)
         if (wipe > 0f) { val a = Interpolation.smooth.apply(wipe); kit.box(0f, 0f, ui.w, ui.h, Ink.SNOW, min(1f, a * 1.6f)) }
     }
     private fun sky() {
