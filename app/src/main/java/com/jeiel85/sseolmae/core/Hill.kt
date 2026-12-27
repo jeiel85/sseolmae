@@ -127,6 +127,16 @@ class Run(val which: Int = 0) {
 
     fun go() { began = true }
 
+    /**
+     * Which side a careful rider would hold now, holding `held` (LEFT, RIGHT, 0 for neither): toward a gift that lies just ahead, else along the safe way.
+     * A side once taken is held until the sled is where it should be, as a thumb does it. (The page that shows how to play rides by it.)
+     */
+    fun steer(held: Int = 0): Int {
+        val gift = things.indices.firstOrNull { things[it].kind == GIFT && !gone[it] && things[it].at - at in -.3f..hill.every * .45f }
+        val off = (if (gift != null) things[gift].x else course.safe(at + speed * .15f)) - x
+        return if (held != 0 && off * held > .1f) held else if (off > .3f) RIGHT else if (off < -.3f) LEFT else 0
+    }
+
     /** A tick with the sled held to a side (LEFT, RIGHT) or not at all (0). Says what happened: GOT, BUMPED, ARRIVED, added up. */
     fun tick(steer: Int): Int {
         if (!began) return 0
@@ -187,6 +197,9 @@ class Best(saved: String = "") {
         if (gifts > most[hill]) most[hill] = gifts
         return had != 0 && ticks < had
     }
+
+    /** Forgets every ride. */
+    fun wipe() { fastest.fill(0); most.fill(0) }
 
     val log get() = "1;" + HILLS.indices.joinToString(";") { "${fastest[it]};${most[it]}" }
 }

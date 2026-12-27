@@ -19,15 +19,13 @@ import kotlin.math.floor
 import kotlin.math.min
 import kotlin.math.sin
 
-val SKY = Color(0xFFD3E6F5)
 val SNOW = Color(0xFFF4F9FD)
 val PISTE = Color(0xFFFFFFFF)
 val SHADE = Color(0xFFB7D0E6)
 val WOODS = Color(0xFFC6DBEC)
-val INK = Color(0xFF1F3550)
-val PANEL = Color(0xFFFDFEFF)
-val RED = Color(0xFFD8402F)
-val BLUE = Color(0xFF2F6FA8)
+val INK = Color(0xFF14284B)
+val RED = Color(0xFFD0271B)
+val BLUE = Color(0xFF1B63A8)
 val GOLD = Color(0xFFF2B01E)
 
 class Art(val sled: ImageBitmap, val tree: ImageBitmap, val snowman: ImageBitmap, val rock: ImageBitmap, val gift: ImageBitmap) {
@@ -42,6 +40,8 @@ class Trail(run: Run) {
     private val xs = FloatArray(32) { run.x }
     private var mark = (run.at * 2).toInt()
     fun note(run: Run) { val k = (run.at * 2).toInt(); while (mark < k) { mark++; xs[mark % xs.size] = run.x } }
+    /** Lays a track that was not seen being made: the sled was at `x` at half metre `k`. (A ride shown in the middle of its way has one.) */
+    fun lay(k: Int, x: Float) { if (k <= mark && k > mark - xs.size) xs[k % xs.size] = x }
     /** Where it was at half metre `k`, or NaN if that is not remembered. */
     fun x(k: Int) = if (k < 0 || k > mark || k <= mark - xs.size) Float.NaN else xs[k % xs.size]
 }
@@ -50,11 +50,11 @@ class Trail(run: Run) {
 class Look(val time: Float, val gotAt: Float = -9f, val gotX: Float = 0f, val gotDown: Float = 0f)
 
 /** A number between 0 and 1 that is always the same for the same two numbers. */
-private fun chance(a: Int, b: Int): Float { var h = a * 374761393 + b * 668265263; h = (h xor (h ushr 13)) * 1274126177; return ((h xor (h ushr 16)) and 0xFFFF) / 65536f }
+fun chance(a: Int, b: Int): Float { var h = a * 374761393 + b * 668265263; h = (h xor (h ushr 13)) * 1274126177; return ((h xor (h ushr 16)) and 0xFFFF) / 65536f }
 
-/** How the slope lies in a space of some size: how many pixels a metre is, where the sled is drawn, and from there where anything else is. */
-class Lay(val size: Size, val at: Float) {
-    val m = min(size.width / (WIDE + 1.6f), size.height / 21f)
+/** How the slope lies in a space of some size: how many pixels a metre is (so that `tall` metres of the hill are seen, and all of it across), where the sled is drawn, and from there where anything else is. */
+class Lay(val size: Size, val at: Float, tall: Float) {
+    val m = min(size.width / (WIDE + 1.6f), size.height / tall)
     val sledY = size.height * .78f
     fun x(across: Float) = size.width / 2 + (across - WIDE / 2) * m
     fun y(down: Float) = sledY - (down - at) * m
@@ -64,8 +64,8 @@ class Lay(val size: Size, val at: Float) {
 }
 
 /** The snow, the banks and woods, everything on the hill in sight, the sled and its tracks. The far end is lost in haze down to `haze` pixels from the top, where the time is written. */
-fun DrawScope.slope(art: Art, run: Run, trail: Trail, look: Look, haze: Float) {
-    val lay = Lay(size, run.at); val m = lay.m; val hill = run.hill
+fun DrawScope.slope(art: Art, run: Run, trail: Trail, look: Look, haze: Float, tall: Float = 21f) {
+    val lay = Lay(size, run.at, tall); val m = lay.m; val hill = run.hill
     drawRect(WOODS)
     drawRect(Brush.verticalGradient(listOf(SNOW, PISTE)), Offset(lay.x(0f), 0f), Size(WIDE * m, size.height))
     // The snow: low humps that go by, each with a little shade under it.
@@ -91,7 +91,7 @@ fun DrawScope.slope(art: Art, run: Run, trail: Trail, look: Look, haze: Float) {
     /** A picture standing on the snow at a place, so wide, with its shadow. */
     fun stand(img: ImageBitmap, x: Float, y: Float, wide: Float, turn: Float = 0f, alpha: Float = 1f) {
         val high = wide * img.height / img.width
-        drawOval(Color(0x2A1F3550), Offset(x - wide * .42f, y - wide * .1f), Size(wide * .84f, wide * .2f))
+        drawOval(Color(0x2A14284B), Offset(x - wide * .42f, y - wide * .1f), Size(wide * .84f, wide * .2f))
         rotate(turn, Offset(x, y - high * .3f)) { drawImage(img, IntOffset.Zero, IntSize(img.width, img.height), IntOffset((x - wide / 2).toInt(), (y - high + wide * .06f).toInt()), IntSize(wide.toInt(), high.toInt()), alpha = alpha) }
     }
     /** A marker post on a bank. */

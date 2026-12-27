@@ -161,4 +161,30 @@ class CoreTest {
         assertEquals("1;0;0;3000;12;0;0", Best("1;0;0;3000;12;0;0").log)
         assertEquals("0.0", seconds(0)); assertEquals("0.9", seconds(59)); assertEquals("1.0", seconds(60)); assertEquals("53.3", seconds(3200)); assertEquals("100.1", seconds(6006))
     }
+
+    @Test fun `a full-screen ad comes only after two games, and not again for a while`() {
+        val b = Breaks(first = 2, apart = 150)
+        assertFalse("not when the game is opened", b.due(0)); b.finished(); assertFalse("not after the first game", b.due(60))
+        b.finished(); assertTrue("after the second", b.due(120)); assertTrue("asking does not use it up", b.due(121))
+        b.shown(121); assertFalse(b.due(122)); b.finished(); assertFalse("not sooner than two and a half minutes after the last", b.due(270)); assertTrue(b.due(271))
+        b.shown(271); assertFalse(b.due(300)); assertTrue(b.due(500))
+        assertTrue("games count, not asking", Breaks(1, 0).also { it.finished() }.due(0)); assertFalse(Breaks(1, 0).due(999))
+    }
+
+    @Test fun `the record can be wiped, and a ride after it beats nothing`() {
+        val best = Best("1;2420;6;3312;9;4800;11"); best.wipe(); assertEquals("1;0;0;0;0;0;0", best.log); assertEquals(best.log, Best(best.log).log)
+        assertFalse(best.note(0, 2900, 1)); assertEquals("1;2900;1;0;0;0;0", best.log)
+    }
+
+    @Test fun `the rider that shows how to play never falls, brings gifts down, and holds a side as a thumb would`() {
+        for (i in HILLS.indices) {
+            val run = Run(i); var held = 0; var turns = 0; ride(run) { r -> r.steer(held).also { if (it != held) turns++; held = it } }
+            assertEquals("${run.hill.name}: no falls", 0, run.bumps); assertTrue("${run.hill.name}: ${run.gifts} of ${run.hill.gifts} gifts", run.gifts * 2 > run.hill.gifts)
+            // Slower than at full speed all the way it never is; and the side held changes less than four times a second, on average.
+            assertTrue(run.ticks <= run.hill.length / run.hill.top * TICKS + run.hill.top / ACC * TICKS / 2 + 3); assertTrue("${run.hill.name}: $turns turns in ${seconds(run.ticks)} s", turns < 4 * run.ticks / TICKS)
+        }
+        // From the start it holds toward the safe way, or neither side if it is on it; and taken off to one side, the other.
+        val r = Run(0); val to = r.course.safe(0f) - r.x; assertEquals(if (to > .3f) RIGHT else if (to < -.3f) LEFT else 0, r.steer())
+        val wrong = if (to > 0) LEFT else RIGHT; r.go(); repeat(40) { r.tick(wrong) }; assertEquals(-wrong, r.steer()); assertEquals(-wrong, r.steer(wrong))
+    }
 }

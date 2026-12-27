@@ -1,7 +1,7 @@
 """Turns the pictures in art/ into the game's resources.
 
 python tools/art.py [--preview sheet.png]
-Each picture was drawn on one plain colour: that colour is taken away (see-through), the picture is cut to the thing itself and made small.
+Each picture of a thing was drawn on one plain colour: that colour is taken away (see-through), the picture is cut to the thing itself and made small. The picture of the title is taken as it is.
 """
 import sys
 from pathlib import Path
@@ -24,6 +24,9 @@ def cut(name, longest, square=False):
     scale = longest / max(im.size); im = im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS)
     out = RES / f"{name.replace('-', '_')}.webp"; im.save(out, "WEBP", quality=90, method=6)
     print(f"{name}: ground #{int(ground[0]):02X}{int(ground[1]):02X}{int(ground[2]):02X}, {im.size}, {out.stat().st_size // 1024} KB"); return im
+
+# The picture of the title is a whole one, with nothing to be cut out of it: only made smaller to carry.
+whole = Image.open(ART / "title.png").convert("RGB"); out = RES / "title.webp"; whole.save(out, "WEBP", quality=88, method=6); print(f"title: {whole.size}, {out.stat().st_size // 1024} KB")
 
 made = [cut("sled", 280), cut("tree", 320), cut("snowman", 300), cut("rock", 260), cut("gift", 200)]
 if "--preview" in sys.argv:

@@ -14,6 +14,8 @@ import kotlin.math.sin
 
 /** What the slope asks to hear. The screen knows only this, so that it can be drawn where nothing can sound (the previews). */
 interface Sounds {
+    /** One of the three numbers before the sled is off. */
+    fun count()
     /** The sled is off. */
     fun go()
     /** A gift is taken. */
@@ -31,6 +33,7 @@ class Sound(context: Context) : Sounds {
         AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build(),
     ).build()
     private val dir = context.cacheDir
+    @Volatile private var tock: Int? = null
     @Volatile private var swish: Int? = null
     @Volatile private var ting: Int? = null
     @Volatile private var thud: Int? = null
@@ -43,6 +46,8 @@ class Sound(context: Context) : Sounds {
             fun hiss(t: Double) = (sin((t * RATE).toInt() * 12.9898) * 43758.5453).let { it - Math.floor(it) } * 2 - 1
             /** A soft struck note. */
             fun note(t: Double, at: Double, pitch: Double) = if (t < at) 0.0 else (t - at).let { d -> (sin(2 * PI * pitch * d) + .3 * sin(4 * PI * pitch * d)) * exp(-7 * d) * (d / .004).coerceAtMost(1.0) }
+            // A number counted: one short note on wood.
+            tock = load("tock-v1", .16) { t -> sin(2 * PI * 660 * t) * exp(-38 * t) * (t / .002).coerceAtMost(1.0) * .4 }
             // Off: runners biting into snow, a hiss that swells and fades.
             swish = load("swish-v1", .5) { t -> hiss(t) * sin(PI * t / .5) * sin(PI * t / .5) * .22 }
             // A gift: two small high notes.
@@ -54,6 +59,7 @@ class Sound(context: Context) : Sounds {
         }
     }
 
+    override fun count() = play(tock, .5f)
     override fun go() = play(swish, .5f)
     override fun gift() = play(ting, .55f)
     override fun bump() = play(thud, .7f)
