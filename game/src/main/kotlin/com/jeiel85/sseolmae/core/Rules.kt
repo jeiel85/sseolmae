@@ -3,6 +3,9 @@ package com.jeiel85.sseolmae.core
 /** Where one slides: each lasts two slopes. */
 enum class Place { PINES, VILLAGE, ICE, NIGHT }
 
+/** What is special about a slope: nothing, coins count twice, the avalanche is in a hurry but the hut pays twice, high spirits come twice as soon. */
+enum class Twist { PLAIN, COINS, ANGRY, PARTY }
+
 /** Who may be picked up on the way. Each helps as long as they are in the train. */
 enum class Pal(val from: Int) {
     /** Coins come running. */ DOG(0), /** The hut pays more. */ GRANNY(0), /** Takes a knock for the train. */ BEAR(0), /** Breaks through what stands in the way, now and then. */ WRESTLER(0),
@@ -25,6 +28,8 @@ object Rules {
     const val MERGE = 3; const val BIGGEST = 2
     /** How far ahead of the avalanche one begins, and can be at most. */
     const val AHEAD = 22f; const val FAR = 38f
+    /** From this slope on some have something special about them; how much faster an angry avalanche comes. */
+    const val TWISTS = 3; const val ANGER = 1.25f
     /** Metres an ad brings. */
     const val MORE = 26f
 

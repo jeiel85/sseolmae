@@ -36,7 +36,11 @@ class Run(val seed: Int, private val gear: IntArray = IntArray(Gear.entries.size
     val pals = Pal.entries.shuffled(Random(seed + 2)).take(5)
     var slope = Slope(seed, pals); private set
     var phase = Phase.READY; private set
-    var at = 1; private set
+    /** What is special about this slope, and about the one that is `n`. Thrown by itself for each, so that it is the same however one gets there; never the same twice in a row. */
+    var twist = Twist.PLAIN; private set
+    fun twist(n: Int): Twist = thrown(n).takeIf { it == Twist.PLAIN || it != thrown(n - 1) } ?: Twist.PLAIN
+    private fun thrown(n: Int) = if (n < Rules.TWISTS) Twist.PLAIN else Random(seed * 61 + n).nextInt(10).let { if (it < 4) Twist.PLAIN else if (it < 6) Twist.COINS else if (it < 8) Twist.ANGRY else Twist.PARTY }
+    var at = 1; private set(n) { field = n; twist = twist(n) }
     var x = 0f; private set
     var z = 2f; private set
     var vx = 0f; private set
@@ -110,7 +114,7 @@ class Run(val seed: Int, private val gear: IntArray = IntArray(Gear.entries.size
             if (t.vx != 0f && dy < 34f) t.x += t.vx * DT * (if (dy < 34f) 1f else 0f)
             if (dy < -3f) continue; val dx = t.x - x; val s = t.sort
             when (s) {
-                Sort.COIN -> { val d = abs(dx); if (abs(dy) < .8f + near * .6f && d < .55f + near && (abs(up - t.up) < 1.3f + near * .5f)) { t.gone = true; part += 1f + .10f * min(9, power(Pal.GOBLIN)); while (part >= 1f) { part -= 1f; coins++ }; fill(.011f); events += Event.Coin(t) } }
+                Sort.COIN -> { val d = abs(dx); if (abs(dy) < .8f + near * .6f && d < .55f + near && (abs(up - t.up) < 1.3f + near * .5f)) { t.gone = true; part += 1f + .10f * min(9, power(Pal.GOBLIN)); while (part >= 1f) { part -= 1f; coins += if (twist == Twist.COINS) 2 else 1 }; fill(.011f); events += Event.Coin(t) } }
                 Sort.PAL -> if (abs(dy) < .9f && abs(dx) < s.r + .55f + near * .25f && up < s.high) { t.gone = true; join(t.pal!!, 0, t.x, t.z, false); if (this[Trick.TWINS] > 0 && dice.nextFloat() < .22f * this[Trick.TWINS]) join(t.pal, 0, t.x, t.z, true) }
                 Sort.SNOWMAN -> if (abs(dy) < .8f && abs(dx) < s.r + .5f && up < s.high) { smash(t); val n = 1 + this[Trick.SHOVEL]; coins += n; score += 3 * n; fill(.055f + .02f * this[Trick.SHOVEL]) }
                 Sort.RAMP -> if (abs(dy) < .6f && abs(dx) < s.r + .1f && up <= 0f) { t.gone = true; rise = 6.6f * (1 + .16f * this[Trick.SPRING]); up = .01f; events += Event.Jump(x, z) }
@@ -125,7 +129,7 @@ class Run(val seed: Int, private val gear: IntArray = IntArray(Gear.entries.size
     }
     private fun break0(t: Thing) { t.brushed = false }
     private fun smash(t: Thing) { t.gone = true; smashed++; events += Event.Smash(t) }
-    private fun fill(n: Float) { if (boost > 0f) return; val had = spirit; spirit = min(1f, spirit + n * (1 + .22f * this[Trick.DRUM] + .08f * gear[Gear.HORN.ordinal] + .05f * min(9, power(Pal.PIG)))); if (had < 1f && spirit >= 1f) events += Event.Full }
+    private fun fill(n: Float) { if (boost > 0f) return; val had = spirit; spirit = min(1f, spirit + n * (if (twist == Twist.PARTY) 2f else 1f) * (1 + .22f * this[Trick.DRUM] + .08f * gear[Gear.HORN.ordinal] + .05f * min(9, power(Pal.PIG)))); if (had < 1f && spirit >= 1f) events += Event.Full }
     private fun crash(t: Thing) {
         t.gone = true; brushes = 0
         if (helmet) { helmet = false; events += Event.Crash(t, true); return }
@@ -143,12 +147,12 @@ class Run(val seed: Int, private val gear: IntArray = IntArray(Gear.entries.size
     }
 
     private fun chase() {
-        hold = max(0f, hold - DT); val pace = Rules.cruise(at) + Rules.hunger(at) - if (hold > 0f) 7f else 0f; gap = min(Rules.FAR, gap + (v - pace) * DT)
+        hold = max(0f, hold - DT); val pace = Rules.cruise(at) + Rules.hunger(at) * (if (twist == Twist.ANGRY) Rules.ANGER else 1f) - if (hold > 0f) 7f else 0f; gap = min(Rules.FAR, gap + (v - pace) * DT)
         // It takes the last of the train first; whoever it takes holds it up for a moment.
         val last = riders.lastOrNull(); if (last != null && gap < last.back + .4f) { riders.removeAt(riders.size - 1); hold = .42f + .15f * this[Trick.ROPE] + .35f * last.size; gap += .6f; events += Event.Eaten(last) }
         if (gap <= .2f) { gap = 0f; phase = Phase.LOST; events += Event.Lost }
     }
-    private fun hut(t: Thing) { t.gone = true; phase = Phase.HUT; val n = people; val gain = ((20 * at + 4 * n * (n + 1) / 2) * (1 + .10f * min(9, power(Pal.GRANNY)))).toInt(); score += gain; boost = 0f; events += Event.Hut(at, gain, n) }
+    private fun hut(t: Thing) { t.gone = true; phase = Phase.HUT; val n = people; val gain = ((20 * at + 4 * n * (n + 1) / 2) * (1 + .10f * min(9, power(Pal.GRANNY))) * if (twist == Twist.ANGRY) 2 else 1).toInt(); score += gain; boost = 0f; events += Event.Hut(at, gain, n) }
 
     /** The run as it stands, as one line: what is left of it when the system closes the game. The slope is not in it, only what is needed to lay out the very same one: how far it goes, and what is gone from it. */
     val line: String get() = (listOf(1, seed, phase.ordinal, at, coins, score, brushes, bestTrain, smashed, picked, guard, if (helmet) 1 else 0) + listOf(x, z, vx, v, up, rise, gap, spirit, boost, push, dazed, ice, hold, muscle, part, slid, score10) + listOf(gear.joinToString(","), tricks.joinToString(","), met.joinToString(","),

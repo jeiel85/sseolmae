@@ -30,5 +30,25 @@ class Player(private val bot: Bot, seed: Int) {
         return where
     }
     /** Plays a run to its end, learning whatever is offered first. Says how many slopes were done. */
-    fun play(run: Run, most: Int = 40): Int { var n = 0; while (!run.lost && run.at <= most && n++ < 200_000) { if (run.phase == Phase.HUT) { run.offers().firstOrNull()?.let(run::add); run.next() }; step(run, 1f / 60); run.step(1f / 60); run.events.clear() }; return run.at - 1 }
+    fun play(run: Run, most: Int = 40, see: (Event) -> Unit = {}): Int { var n = 0; while (!run.lost && run.at <= most && n++ < 200_000) { if (run.phase == Phase.HUT) { run.offers().firstOrNull()?.let(run::add); run.next() }; step(run, 1f / 60); run.step(1f / 60); run.events.forEach(see); run.events.clear() }; return run.at - 1 }
+}
+
+/** One who plays run after run and tries for the goals. `then` is told after each: the run, the goals and the minutes gone by. */
+fun career(bot: Bot, seed: Int, runs: Int, then: (Int, Goals, Double) -> Unit) { val goals = Goals(); val save = Save(); var t = 0.0; repeat(runs) { t += one(bot, seed * 1009 + it, goals, save) / 60; goals.fresh.clear(); then(it, goals, t) } }
+/** How many are done after each run, the minutes, and for how many runs each goal stood open. */
+fun pace(runs: Int, who: Int = 5, bots: List<Pair<Bot, Int>> = listOf(Bot.MASH to runs, Bot.CASUAL to runs, Bot.SKILLED to runs / 4)) {
+    for ((bot, many) in bots) {
+        val done = Array(many) { IntArray(who) }; val min = DoubleArray(many); val open = IntArray(Goal.entries.size)
+        (0 until who).toList().parallelStream().forEach { w -> val seen = IntArray(Goal.entries.size); career(bot, w + 1, many) { n, g, t -> done[n][w] = g.finished; synchronized(min) { min[n] += t / who }; for (i in 0 until Goals.OPEN) g[i]?.let { seen[it.ordinal]++ } }; synchronized(open) { seen.forEachIndexed { i, v -> open[i] += v } } }
+        println("$bot, goals done after a run: " + done.indices.filter { it < 5 || it % 5 == 4 }.joinToString("  ") { "${it + 1}: ${done[it].sorted()[who / 2]} (%.0f min)".format(min[it]) }); println("   runs each stood open: " + Goal.entries.joinToString(" ") { "$it %.1f".format(open[it.ordinal].toFloat() / who) })
+    }
+}
+/** One run of a bot that also tries for the goals; about how many seconds a person takes for it. */
+private fun one(bot: Bot, seed: Int, goals: Goals, save: Save): Double { goals.begin(); val run = Run(seed); val watch = Watch(goals, run); var t = 12.0; val won = Player(bot, seed).play(run, 14) { if (it is Event.Hut) t += 6; watch.see(it) }; save.note(run.score, won); return t + run.slid / 16 }
+
+/** ./gradlew :game:balance -Pruns=20 */
+fun main(args: Array<String>) {
+    val runs = args.firstOrNull()?.toInt() ?: 20
+    for (b in Bot.entries) { val p = (1..40).toList().parallelStream().map { val r = Run(it * 31); Triple(Player(b, it).play(r, 30), r.score, r.coins) }.toList(); println("$b: slopes ${p.map { it.first }.sorted().let { "${it[10]} ${it[20]} ${it[30]}" }}, score ${p.map { it.second }.sorted()[20]}, coins ${p.map { it.third }.sorted()[20]}") }
+    pace(runs, 3, listOf(Bot.MASH to runs, Bot.CASUAL to runs, Bot.SKILLED to runs / 4))
 }

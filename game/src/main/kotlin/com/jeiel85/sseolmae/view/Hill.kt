@@ -56,7 +56,7 @@ class Hill(private val kit: Kit, private val ui: Ui, private val feel: Feel, pri
 
     init { fresh() }
     /** A slope begins. */
-    fun fresh() { done = 0f; ahead = 0f; wipe = 1f; paid = 0; beyond = 0f; run.events.clear(); off = 0f; val p = run.place; if (p != place) { before = place; place = p; turned = 0f }; camX = run.x; yetiX = run.x; say("${run.at}번째 언덕", Ink.PAPER, 1.7f); if (run.at > 1) feel.sound("whoosh", .7f) }
+    fun fresh() { done = 0f; ahead = 0f; wipe = 1f; paid = 0; beyond = 0f; run.events.clear(); off = 0f; val p = run.place; if (p != place) { before = place; place = p; turned = 0f }; camX = run.x; yetiX = run.x; say(if (run.twist == com.jeiel85.sseolmae.core.Twist.PLAIN) "${run.at}번째 언덕" else Words.name(run.twist), if (run.twist == com.jeiel85.sseolmae.core.Twist.PLAIN) Ink.PAPER else Ink.GOLD, 1.7f); if (run.at > 1) feel.sound("whoosh", .7f) }
     fun again() { done = 0f; beyond = 0f; caught.clear(); say("다시 달려요!", Ink.GOLD, 1.1f); feel.sound("boost", .8f) }
     fun hush() { signFor = 0f }
     /** A run that was gone on with: the sled stays where it was, and nothing is said again. */
@@ -67,7 +67,7 @@ class Hill(private val kit: Kit, private val ui: Ui, private val feel: Feel, pri
     fun step(dt0: Float) {
         time += dt0; bits.step(dt0); val dt = if (stop > 0f) { stop -= dt0; dt0 * .08f } else dt0
         if (run.phase == Phase.SLIDE || run.phase == Phase.READY) { val far = run.slope.half(run.z) + .9f; off = off.coerceIn(-far, far); run.aim = run.slope.middle(run.z + run.v * .12f) + off; run.step(dt) }
-        for (e in ArrayList(run.events)) tell(e); run.events.clear()
+        for (e in ArrayList(run.events)) { seen(e); tell(e) }; run.events.clear()
         if (run.phase == Phase.HUT) { done += dt0; ahead += max(13f, run.v) * dt0; pay() } else if (run.lost) { done += dt0; beyond = min(9f, beyond + dt0 * 13f) }
         shake = max(0f, shake - dt0 * 2.2f); wipe = max(0f, wipe - dt0 * 2.1f); white = max(0f, white - dt0 * 4f); bump += dt0; gloat = max(0f, gloat - dt0); signFor = max(0f, signFor - dt0); scorePop = max(0f, scorePop - dt0 * 4f); turned = min(1f, turned + dt0 * .8f); air = ground.air(before).mix(ground.air(place), turned); fullFor = if (run.spirit >= 1f) fullFor + dt0 else 0f; if (gapNear) hinted += dt0
         shownScore += (run.score - shownScore) * min(1f, dt0 * 9f); for (k in pops.keys.toList()) { val v = pops[k]!! - dt0 * 2.6f; if (v <= 0f) pops.remove(k) else pops[k] = v }
@@ -84,6 +84,8 @@ class Hill(private val kit: Kit, private val ui: Ui, private val feel: Feel, pri
     }
 
     private fun name(what: String, p: Pal) = kit.picture("$what${p.ordinal}")
+    /** Whoever else wants to know what happens (the goals). */
+    var seen: (Event) -> Unit = {}
     private fun tell(e: Event) { when (e) {
         is Event.Coin -> { coinRow = if (time - coinAt < .5f) coinRow + 1 else 0; coinAt = time; feel.sound("coin", .42f, 1f + .035f * min(18, coinRow)); at(e.t) { x, y, _ -> bits.coins(x, y, 1) } }
         is Event.Joined -> { pops[e.r.id] = 1f; feel.sound("got", .8f, if (e.double) 1.25f else 1f); feel.sound("hey", .6f, .8f + .07f * e.r.pal.ordinal); feel.knock(18, .4f); val same = run.riders.count { it.pal == e.r.pal && it.size == e.r.size }; val s = ground.spot(e.x, ground.high(run.slope, e.x, e.z) + 1.8f, e.z); if (s.z > 0f) { bits.word(if (e.double) "하나 더!" else if (same == 2) "하나만 더!" else "탔다!", s.x, s.y, .52f, if (same == 2) Ink.GOLD else Ink.PAPER, .9f); bits.dust(s.x, s.y - .6f, 6, 3f, SPRAY, s.z * .8f) }; if (learned == 1) { learned = 2; learnedAt = time } }
