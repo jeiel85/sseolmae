@@ -160,9 +160,12 @@ class Game(private val host: Host) : ApplicationAdapter() {
         if (since > 1.95f && waiting.isEmpty()) go(Place.TITLE)
     }
     private fun cover(name: String, alpha: Float) { val p = kit.picture(name); val k = max(ui.w / p.regionWidth, ui.h / p.regionHeight); kit.draw(p, ui.w / 2, ui.h / 2, p.regionWidth * k, p.regionHeight * k, 0f, Color.WHITE, alpha) }
+    private val sky = com.badlogic.gdx.graphics.g2d.TextureRegion()
     private fun title() {
-        val p = kit.picture("title"); val broad = ui.w > ui.h * .72f; val k = max(ui.w / p.regionWidth, ui.h / p.regionHeight) * 1.02f; val pw = p.regionWidth * k; val ph = p.regionHeight * k
-        kit.draw(p, ui.w / 2 + sin(since * .5f) * (pw - ui.w) * .3f, ui.h - ph / 2 + if (broad) (ph - ui.h) * .4f else 0f, pw, ph)
+        val p = kit.picture("title"); val broad = ui.w > ui.h * .72f; val air = if (broad) 0f else 2.7f; val k = max(ui.w / p.regionWidth, (ui.h - air) / p.regionHeight) * 1.02f; val pw = p.regionWidth * k; val ph = p.regionHeight * k; val px = ui.w / 2 + sin(since * .5f) * (pw - ui.w) * .3f
+        // (On a phone the picture begins lower and its sky goes on above it, so that the name does not cover the yeti.)
+        kit.draw(p, px, ui.h - air - ph / 2 + if (broad) (ph - ui.h) * .4f else 0f, pw, ph)
+        if (!broad) { if (sky.texture == null) sky.setRegion(p, 0, 1, p.regionWidth, 2); kit.draw(sky, px, ui.h - air / 2 + .02f, pw, air + .06f) }
         kit.batch.setColor(Ink.NIGHT.r, Ink.NIGHT.g, Ink.NIGHT.b, .9f); kit.batch.draw(kit.fade, 0f, 7.4f, ui.w, -7.4f)
         val c = if (broad) ui.w * .72f else ui.w / 2; val drop = Interpolation.bounceOut.apply(min(1f, since / .7f)); val y = ui.high - 2.3f
         ui.fit("logo", ui.w / 2, y + (1 - drop) * 6f, 9f, 4.3f)

@@ -35,7 +35,9 @@ private class Pupil(private val game: Game) { private var held = 0f; fun step(dt
 private fun shoot(buffer: FrameBuffer, path: String) { buffer.begin(); val p = Pixmap.createFromFrameBuffer(0, 0, WIDE, TALL); buffer.end(); PixmapIO.writePNG(FileHandle(path), p, Deflater.BEST_SPEED, true); p.dispose() }
 
 private fun film(out: String, seed: Int, from: Float, until: Float, every: Float, slope: Int, people: Int, config: Lwjgl3ApplicationConfiguration) {
-    val game = Game(Bare()).also { it.seed = seed; it.tick = 1f / 60; it.wide = WIDE; it.tall = TALL; it.auto = true }
+    // (SLED=1…5 films another sled.)
+    val sled = System.getenv("SLED")?.toIntOrNull() ?: 0; val host = Bare().also { if (sled > 0) it.write("save", "3;0;0;0;0;0,0,0,0,0;1,1,1,1,1,1;$sled;0,0,0,0,0,0,0,0") }
+    val game = Game(host).also { it.seed = seed; it.tick = 1f / 60; it.wide = WIDE; it.tall = TALL; it.auto = true }
     Lwjgl3Application(object : ApplicationListener by game {
         override fun render() {
             game.start(); val b = game.hill!!; b.taught = slope > 1; val run = b.run; if (slope > 1) { repeat(minOf(slope - 1, 10)) { run.offers().firstOrNull()?.let(run::add) }; run.skip(slope, people); b.fresh() }
