@@ -21,7 +21,9 @@ class Slope(private val seed: Int, private val pals: List<Pal>) {
     private val dice = Random(seed); private var next = 1; private var made = 0f; private var row = 0
     val things = ArrayList<Thing>()
     var slope = 1; private set
-    var whistle = 0
+    /** Where the whistle became louder: how far the slope had been laid out by then, and how loud. (With these the very same slope can be laid out again.) */
+    val marks = ArrayList<Pair<Float, Int>>()
+    var whistle = 0; set(v) { if (v != field) { field = v; marks += made to v } }
     /** Where the slope being laid out ends. */
     private var end = Rules.LONG
     private var safe = 0f
@@ -40,6 +42,7 @@ class Slope(private val seed: Int, private val pals: List<Pal>) {
 
     /** Lays out everything up to `z`. */
     fun upTo(z: Float) { while (made < z) lay() }
+    fun again(marks: List<Pair<Float, Int>>) { for ((far, loud) in marks) { upTo(far); whistle = loud } }
     private fun lay() {
         val gap = Rules.rows(slope); val z = made + gap; row++
         if (z > end - 16f) { put(Sort.HUT, middle(end), end); for (k in -3..3) put(Sort.COIN, middle(end - 8f) + k * .9f, end - 8f - abs(k) * .6f); made = end + 14f; safe = middle(made); slope++; end += Rules.LONG; row = 0; return }

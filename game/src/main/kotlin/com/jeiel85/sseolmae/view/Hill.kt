@@ -59,6 +59,8 @@ class Hill(private val kit: Kit, private val ui: Ui, private val feel: Feel, pri
     fun fresh() { done = 0f; ahead = 0f; wipe = 1f; paid = 0; beyond = 0f; run.events.clear(); off = 0f; val p = run.place; if (p != place) { before = place; place = p; turned = 0f }; camX = run.x; yetiX = run.x; say("${run.at}번째 언덕", Ink.PAPER, 1.7f); if (run.at > 1) feel.sound("whoosh", .7f) }
     fun again() { done = 0f; beyond = 0f; caught.clear(); say("다시 달려요!", Ink.GOLD, 1.1f); feel.sound("boost", .8f) }
     fun hush() { signFor = 0f }
+    /** A run that was gone on with: the sled stays where it was, and nothing is said again. */
+    fun back() { off = run.x - run.slope.middle(run.z + run.v * .12f); hush() }
     private fun say(s: String, c: Color, life: Float) { sign = s; signColor = c; signFor = life; signLife = life }
     private var signLife = 1f
 

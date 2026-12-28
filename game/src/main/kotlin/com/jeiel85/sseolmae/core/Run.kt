@@ -30,11 +30,11 @@ sealed class Event {
 }
 
 /** A run down the mountain: the first sled is steered, everybody else follows in its track, the avalanche comes behind. */
-class Run(seed: Int, private val gear: IntArray = IntArray(Gear.entries.size), sled: Sled = Sled.SACK, val tricks: IntArray = IntArray(Trick.entries.size)) {
-    private val dice = Random(seed + 1)
+class Run(val seed: Int, private val gear: IntArray = IntArray(Gear.entries.size), sled: Sled = Sled.SACK, val tricks: IntArray = IntArray(Trick.entries.size)) {
+    private var dice = Random(seed + 1)
     /** Whom one may meet in this run: five of eight, so that three of a kind come together. */
     val pals = Pal.entries.shuffled(Random(seed + 2)).take(5)
-    val slope = Slope(seed, pals)
+    var slope = Slope(seed, pals); private set
     var phase = Phase.READY; private set
     var at = 1; private set
     var x = 0f; private set
@@ -87,7 +87,7 @@ class Run(seed: Int, private val gear: IntArray = IntArray(Gear.entries.size), s
 
     fun step(dt: Float) { owed += dt; var n = 0; while (owed >= DT && n++ < 60) { owed -= DT; tick() }; if (n >= 60) owed = 0f }
     private fun tick() {
-        if (phase == Phase.READY) { ready -= DT; if (ready <= 0f) { phase = Phase.SLIDE; v = 9f }; return }; if (phase != Phase.SLIDE) return
+        if (phase == Phase.READY) { ready -= DT; if (ready <= 0f) { phase = Phase.SLIDE; v = max(v, 9f) }; return }; if (phase != Phase.SLIDE) return
         // How fast: towards the usual speed; pushed by narrow misses and high spirits; held up by a crash and by deep snow.
         val m = slope.middle(z); val h = slope.half(z); val deep = max(0f, abs(x - m) - h); boost = max(0f, boost - DT); push = max(0f, push - DT * 2.2f); dazed = max(0f, dazed - DT); ice = max(0f, ice - DT)
         val penguin = if (ice > 0f) .05f * min(9, power(Pal.PENGUIN)) else 0f
@@ -150,6 +150,12 @@ class Run(seed: Int, private val gear: IntArray = IntArray(Gear.entries.size), s
     }
     private fun hut(t: Thing) { t.gone = true; phase = Phase.HUT; val n = people; val gain = ((20 * at + 4 * n * (n + 1) / 2) * (1 + .10f * min(9, power(Pal.GRANNY)))).toInt(); score += gain; boost = 0f; events += Event.Hut(at, gain, n) }
 
+    /** The run as it stands, as one line: what is left of it when the system closes the game. The slope is not in it, only what is needed to lay out the very same one: how far it goes, and what is gone from it. */
+    val line: String get() = (listOf(1, seed, phase.ordinal, at, coins, score, brushes, bestTrain, smashed, picked, guard, if (helmet) 1 else 0) + listOf(x, z, vx, v, up, rise, gap, spirit, boost, push, dazed, ice, hold, muscle, part, slid, score10) + listOf(gear.joinToString(","), tricks.joinToString(","), met.joinToString(","),
+        riders.joinToString("/") { "${it.pal.ordinal},${it.size},${it.back}" }, slope.marks.joinToString("/") { "${it.first},${it.second}" }, slope.things.filter { it.gone && it.z >= z - 34f }.joinToString(",") { "${it.id}" }, slope.things.filter { it.vx != 0f && !it.gone && it.z >= z - 34f }.joinToString("/") { "${it.id},${it.x}" },
+        // (The track is only to be seen: one point for every third of a metre will do.)
+        track.filterIndexed { i, _ -> i % 3 == 0 || i == track.size - 1 }.joinToString("/") { it.joinToString(",") })).joinToString(";")
+
     /** Three things that can still be learned. */
     fun offers(): List<Trick> = Trick.entries.filter { this[it] < it.most }.shuffled(dice).take(3)
     fun add(t: Trick) { if (this[t] < t.most) tricks[t.ordinal]++ }
@@ -162,5 +168,26 @@ class Run(seed: Int, private val gear: IntArray = IntArray(Gear.entries.size), s
     /** Where the train is so far behind the first sled: x, z, height. */
     fun behind(d: Float): Triple<Float, Float, Float> { val s = slid - d; var i = track.size - 1; while (i > 0 && track[i - 1][0] > s) i--; if (i == 0) return track[0].let { Triple(it[1], it[2], it[3]) }; val a = track[i - 1]; val b = track[i]; val t = ((s - a[0]) / max(.0001f, b[0] - a[0])).coerceIn(0f, 1f); return Triple(a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t) }
 
-    companion object { const val DT = 1f / 120 }
+    companion object {
+        const val DT = 1f / 120
+        /** The run that wrote this line; null where the line makes no sense. A train that was sliding stands still for a moment first. */
+        fun read(line: String): Run? {
+            val p = line.split(";"); if (p.size != 37 || p[0] != "1") return null
+            fun numbers(l: List<String>): List<Int>? { return l.map { it.toIntOrNull() ?: return null } }
+            fun decimals(l: List<String>): List<Float>? { return l.map { it.toFloatOrNull()?.takeIf { v -> v.isFinite() } ?: return null } }
+            fun list(s: String) = numbers(if (s.isEmpty()) emptyList() else s.split(","))
+            fun rows(s: String, wide: Int): List<List<Float>>? { return (if (s.isEmpty()) emptyList() else s.split("/")).map { t -> decimals(t.split(","))?.takeIf { it.size == wide } ?: return null } }
+            val n = numbers(p.subList(1, 12)) ?: return null; val f = decimals(p.subList(12, 29)) ?: return null; val phase = Phase.entries.getOrNull(n[1]) ?: return null; if (n[2] !in 1..500 || n.drop(1).any { it < 0 } || n[10] > 1 || f.drop(4).any { it < 0f && it != f[5] } || f[7] > 1f || f[1] < 0f || f[1] > n[2] * Rules.LONG + 2f || f[1] < (n[2] - 1) * Rules.LONG - 2f) return null
+            val gear = list(p[29]) ?: return null; val tricks = list(p[30]) ?: return null; val met = list(p[31]) ?: return null; if (gear.size != Gear.entries.size || Gear.entries.any { gear[it.ordinal] !in 0..it.most } || tricks.size != Trick.entries.size || Trick.entries.any { tricks[it.ordinal] !in 0..it.most + 1 } || met.size != Pal.entries.size || met.any { it < 0 }) return null
+            val riders = rows(p[32], 3) ?: return null; val marks = rows(p[33], 2) ?: return null; val gone = list(p[34]) ?: return null; val balls = rows(p[35], 2) ?: return null; val track = rows(p[36], 4) ?: return null
+            if (riders.size > 500 || riders.any { it[0].toInt() !in Pal.entries.indices || it[1].toInt() !in 0..Rules.BIGGEST } || marks.size > 99 || marks.any { it[0] > f[1] + 200f || it[1].toInt() !in 0..9 } || marks.zipWithNext().any { (a, b) -> b[0] < a[0] } || track.size !in 2..999 || track.zipWithNext().any { (a, b) -> b[0] <= a[0] }) return null
+            val r = Run(n[0], gear.toIntArray(), Sled.SACK, IntArray(Trick.entries.size)); if (kotlin.math.abs(f[0] - r.slope.middle(f[1])) > r.slope.half(f[1]) + 2f) return null
+            r.slope = Slope(n[0], r.pals).also { s -> s.again(marks.map { it[0] to it[1].toInt() }); s.upTo(f[1] + 90f); s.drop(f[1] - 34f); for (t in s.things) if (t.id in gone) t.gone = true; for (b in balls) s.things.find { it.id == b[0].toInt() }?.x = b[1] }
+            // (Dice of its own from here on, the same every time this line is read.)
+            r.dice = Random(line.hashCode()); tricks.forEachIndexed { i, v -> r.tricks[i] = v }; met.forEachIndexed { i, v -> r.met[i] = v }; r.phase = if (phase == Phase.SLIDE) Phase.READY else phase; r.ready = 1.2f
+            r.at = n[2]; r.coins = n[3]; r.score = n[4]; r.brushes = n[5]; r.bestTrain = n[6]; r.smashed = n[7]; r.picked = n[8]; r.guard = n[9]; r.helmet = n[10] == 1
+            r.x = f[0]; r.z = f[1]; r.vx = f[2]; r.v = f[3]; r.up = f[4]; r.rise = f[5]; r.gap = f[6]; r.spirit = f[7]; r.boost = f[8]; r.push = f[9]; r.dazed = f[10]; r.ice = f[11]; r.hold = f[12]; r.muscle = f[13]; r.part = f[14]; r.slid = f[15]; r.score10 = f[16]; r.aim = r.x
+            r.riders.clear(); for (q in riders) r.riders += Rider(r.next++, Pal.entries[q[0].toInt()], q[1].toInt()).also { it.back = q[2] }; r.track.clear(); for (t in track) r.track += t.toFloatArray(); r.events.clear(); return r
+        }
+    }
 }
