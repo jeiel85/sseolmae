@@ -180,7 +180,7 @@ class Hill(private val kit: Kit, private val ui: Ui, private val feel: Feel, pri
     // ---- What is written over it
     private fun hud(front: Float) {
         val top = ui.high; val c = ui.w / 2
-        ui.title("%,d".format((shownScore + .5f).toInt()), c, top - .72f, .98f + scorePop * .12f, Ink.PAPER, shade = Ink.NIGHT)
+        ui.title(commas((shownScore + .5f).toInt()), c, top - .72f, .98f + scorePop * .12f, Ink.PAPER, shade = Ink.NIGHT)
         // How far to the hut.
         val w = min(5.2f, ui.w - 5f); val y = top - 1.62f; kit.plate(c - w / 2, y - .1f, w, .2f, .1f, Ink.NIGHT, .55f); val t = 1 - run.left; kit.plate(c - w / 2, y - .1f, max(.2f, w * t), .2f, .1f, Ink.GOLD); ui.fit("hut${place.ordinal}", c + w / 2 + .1f, y + .06f, .85f, .85f); kit.draw(kit.disc, c - w / 2 + w * t, y, .38f, .38f, 0f, Ink.PAPER); kit.draw(kit.disc, c - w / 2 + w * t, y, .26f, .26f, 0f, Ink.RED)
         ui.fit("coin", .75f, top - .66f, .62f, .62f); ui.title("${run.coins}", 1.18f, top - .66f, .5f, Ink.PAPER, Align.left, shade = Ink.NIGHT); if (run.people > 0) { ui.words("${run.people}명", .48f, top - 1.42f, .42f, Ink.PAPER, Align.left) }
@@ -188,7 +188,7 @@ class Hill(private val kit: Kit, private val ui: Ui, private val feel: Feel, pri
         if (run.phase == Phase.SLIDE) { spirits(); val s = ground.spot(yetiX, high(yetiX, front) + 1.6f, front); val seen = s.z > 0f && s.y > .4f
             if (!seen) { val g = run.gap; val a = if (g < 11f) sin(time * 26f) * .05f else 0f; val col = if (g < 11f) Ink.RED else if (g < 18f) Ink.GOLD else Ink.BLUE; val cx = 1.75f; val cy = ui.low + 1.0f; kit.draw(kit.picture("chip"), cx + a, cy, 2.9f, 1.1f, 0f, col); ui.fit("face", cx - .95f + a, cy + .1f, 1.15f, 1.15f); ui.title("${g.toInt()}m", cx + .42f + a, cy, .52f, if (col === Ink.GOLD) Ink.DARK else Ink.PAPER) } }
         if (signFor > 0f && wipe < .5f) { val t0 = signLife - signFor; val pop = Interpolation.swingOut.apply(min(1f, max(.001f, t0 / .22f))); val a = min(1f, signFor / .2f); ui.title(sign, c, ui.h * .74f, 1.25f * pop, signColor, alpha = a, within = ui.w - 1f, shade = Ink.NIGHT); if (sign.endsWith("언덕")) ui.title(Words.name(place), c, ui.h * .74f - 1.15f, .58f * pop, Ink.GOLD, alpha = a, shade = Ink.NIGHT) }
-        if (run.phase == Phase.HUT && done > .5f) { val p = Interpolation.swingOut.apply(min(1f, max(.001f, (done - .5f) / .25f))); ui.title("+%,d".format(gain), c, ui.h * .74f - 1.3f, .9f * p, Ink.PAPER, shade = Ink.NIGHT) }
+        if (run.phase == Phase.HUT && done > .5f) { val p = Interpolation.swingOut.apply(min(1f, max(.001f, (done - .5f) / .25f))); ui.title("+" + commas(gain), c, ui.h * .74f - 1.3f, .9f * p, Ink.PAPER, shade = Ink.NIGHT) }
         if (!taught) teach()
     }
     /** The gauge of high spirits, which is a button once it is full. */
