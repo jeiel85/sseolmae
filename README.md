@@ -1,8 +1,16 @@
-# 눈썰매
+<img src="docs/icon.webp" width="112" align="right" alt="눈썰매 아이콘">
+
+# 눈썰매 — 눈사태 질주 게임
 
 눈사태를 탄 설인에게서 달아나는 눈썰매. 손 흔드는 친구들을 태워 길게 잇고, 같은 친구 셋을 하나로 키우며 산장까지 내려갑니다.
 
-- 패키지: `com.jeiel85.sseolmae` (디버그는 `.debug`). Google Play에 아직 앱이 없습니다([docs/PLAY_RELEASE.md](docs/PLAY_RELEASE.md)). GitHub에는 소스만 있고 APK는 내지 않습니다.
+**[소개 페이지](https://jeiel85.github.io/sseolmae/)** · [개인정보처리방침](https://jeiel85.github.io/sseolmae/privacy.html)
+
+| 영어 이름 | 장르 | 기기 | 기술 | 상태 |
+|---|---|---|---|---|
+| Snow Sled | 눈사태 질주 게임 | Android 8.0 이상 | Kotlin · libGDX | Google Play 비공개 테스트 제출 |
+
+- 패키지: `com.jeiel85.sseolmae` (디버그는 `.debug`). Google Play 비공개 테스트에 올립니다([docs/PLAY_RELEASE.md](docs/PLAY_RELEASE.md)). GitHub에는 소스만 있고 APK는 내지 않습니다.
 - 0.2.1까지는 정해진 언덕 셋을 내려가며 시간을 재는 놀이였습니다. 0.3.0에서 규칙·그림·소리·엔진을 모두 새로 만들었습니다([docs/DECISIONS.md](docs/DECISIONS.md)).
 
 ![화면](docs/screens.jpg)
